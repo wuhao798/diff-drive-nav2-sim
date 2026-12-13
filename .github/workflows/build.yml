@@ -1,0 +1,44 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  colcon-build:
+    runs-on: ubuntu-22.04
+    container: ros:humble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ws/src/my_robot
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths ws/src --ignore-src -r -y
+
+      - name: Build
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          cd ws
+          colcon build --event-handlers console_direct+
+
+      - name: Static checks (launch python / yaml / xml)
+        shell: bash
+        run: |
+          python3 -m compileall -q ws/src/my_robot
+          python3 - <<'EOF'
+          import glob, yaml
+          import xml.etree.ElementTree as ET
+          for f in glob.glob('ws/src/my_robot/**/*.yaml', recursive=True):
+              yaml.safe_load(open(f))
+          for f in glob.glob('ws/src/my_robot/**/*.urdf', recursive=True) + \
+                   glob.glob('ws/src/my_robot/**/*.sdf', recursive=True) + \
+                   glob.glob('ws/src/my_robot/**/package.xml', recursive=True):
+              ET.parse(f)
+          print('ok')
+          EOF
