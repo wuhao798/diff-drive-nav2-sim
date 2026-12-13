@@ -24,7 +24,7 @@ sudo apt install ros-humble-desktop ros-humble-ros-gz ros-humble-slam-toolbox \
 
 ```bash
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
-git clone <本仓库地址>
+git clone https://github.com/wuhao798/diff-drive-nav2-sim
 cd ~/ros2_ws
 colcon build --symlink-install
 source install/setup.bash
